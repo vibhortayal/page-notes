@@ -2,12 +2,13 @@
 
 Newest first.
 
-## Unreleased
+## 0.5.2 - 2026-12-11
 
 - **Tooltips on the toolbar's icon buttons.** Point at, or Tab to, a tool, undo, redo, the notes list, a colour dot or the close button and a small tooltip shows after about 400 ms: **Pen (P)**, **Laser (L)**, **Undo (Ctrl+Z)**. The text is the same as the button's `aria-label`. They never show while you draw, or while the laser or the spotlight is on, and not for touch. Buttons that already have a word on them (**GIF**, the **Show on** switch, **Share**) are unchanged. Colour dots are named (Red, Blue, ...) instead of showing a hex code.
 - **A welcome page.** The first time Page Notes is installed (zip installs included) it opens `welcome.html` once: a deliberately boring page that asks you to vandalize it. The page itself is the sandbox, running the real drawing toolbar in a demo mode where nothing is saved. Five quests (Draw, Sticky note, Sticker and GIF, Present, Share) each tick only when you really do the thing. Then optional "More tricks" cards (a **Turn on** button asks Chrome for one permission, only when you press it), a pin check, **Back to where I was**, and a skip link. It works with the keyboard alone, announces progress to screen readers, follows `prefers-reduced-motion` and dark mode, and shows your real shortcut. Open it again any time: **Take the tour** in the Page Notes button.
 - **After an update: no new tab.** The icon gets a small dot and the Page Notes button shows **What's new in x.y.z**, which opens the welcome page at the release notes and clears the dot.
-- No new permission. Two small stored values: `welcomeSeen` and `whatsNew`.
+- No new permission. Two small stored values: `welcomeSeen` and `whatsNew`. No data version change.
+- **For developers:** the docs are shorter and brought up to date, with `docs/COMPETITORS.md` and `docs/IDEAS.md` added. The test build leaves the welcome tab off; one test on the shipped build checks it opens once. A race in the strict-site GIF test (typing before the frame had the keyboard) is fixed.
 
 ## 0.5.1
 

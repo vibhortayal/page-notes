@@ -82,7 +82,7 @@ test('the manifest asks for no host permission at install', () => {
   const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   assert.equal('host_permissions' in m, false);
   assert.deepEqual(m.optional_host_permissions, ['<all_urls>']);
-  assert.equal(m.version, '0.5.1');
+  assert.equal(m.version, '0.5.2');
   assert.equal(m.minimum_chrome_version, '130');
   assert.deepEqual(m.web_accessible_resources, [{ resources: ['picker.html', 'editor.html'], matches: ['<all_urls>'], use_dynamic_url: true }]);
 });
