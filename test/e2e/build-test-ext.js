@@ -45,6 +45,14 @@ function build(variant = 'test') {
     if (patched === src) throw new Error('could not open shadow root in ' + f);
     fs.writeFileSync(p, patched);
   }
+  // The welcome tab would open in every test (each test installs fresh), so the test build leaves it off; the real build is tested too.
+  {
+    const bp = path.join(OUT, 'background.js');
+    const bsrc = fs.readFileSync(bp, 'utf8');
+    const bpatched = bsrc.replace('const WELCOME_ON_INSTALL = true;', 'const WELCOME_ON_INSTALL = false;');
+    if (bpatched === bsrc) throw new Error('could not switch the welcome tab off in the test build');
+    fs.writeFileSync(bp, bpatched);
+  }
   fs.appendFileSync(path.join(OUT, 'background.js'), `
 /* Test build only: remember why Chrome ran onInstalled. */
 chrome.runtime.onInstalled.addListener((d) => { chrome.storage.local.set({ 'test:installed': { reason: d.reason, previousVersion: d.previousVersion || null } }); });

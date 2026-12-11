@@ -76,3 +76,18 @@ $('capSave').addEventListener('click', async () => {
 });
 
 chrome.tabs.query({ active: true, currentWindow: true }).then(([t]) => { tab = t; refresh(); });
+
+/* The welcome tour and the "What's new" line that shows after an update. */
+$('tour').addEventListener('click', (e) => { e.preventDefault(); chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') }); window.close(); });
+chrome.storage.local.get('whatsNew').then(({ whatsNew }) => {
+  if (!whatsNew) return;
+  const a = $('whatsNew');
+  a.textContent = 'What’s new in ' + whatsNew + ' →';
+  a.hidden = false; a.style.display = 'block';
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    chrome.runtime.sendMessage({ type: 'whats-new-seen' }).catch((err) => log.debug('could not clear the update dot', err));
+    chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html#whats-new') });
+    window.close();
+  });
+}).catch((e) => log.debug('could not read the update flag', e));

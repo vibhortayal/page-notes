@@ -14,6 +14,7 @@ Plain JavaScript, Manifest V3, no build step. This page covers where code runs, 
 | `frame.js`, `frame.css` | Shared frame code: accepts the private port from the page script |
 | `lib/ports.js` | Checks every message between the page script and the frames |
 | `lib/emoji.js` | Emoji list |
+| `welcome.html`, `welcome.css`, `welcome-boot.js`, `welcome.js` | The welcome page and its sandbox (see Welcome page) |
 | `lib/starter-gifs.js` | The GIF starter pack: GIPHY ids with a group and title, no GIFs |
 | `modules.js` | Paste Memory capture on web pages |
 | `lib/log.js` | Logger and the last-200 error list |
@@ -46,6 +47,8 @@ All go to the service worker. Web pages can't send them. Unknown types are ignor
 | `capture` | notes script, in a tab | PNG of the visible tab for **Copy picture** |
 | `count` | notes script, in a tab | Sets the badge to the note count |
 | `open-overlay` | popup | Injects the notes script into `tabId` |
+| `whats-new-seen` | popup, welcome page | Clears the "What's new" flag and the dot on the icon |
+| `pn-toggle` | worker, to the welcome page | Toggles the toolbar on the welcome page, because a shortcut cannot inject a script into an extension page |
 | `save-capsule` | popup | Saves a Time Capsule and sets its alarm |
 | `capsule-again` | capsule page | Moves a capsule six months on |
 | `rh-text` | module script, in a non-private tab | Stores one page's text for search. Refused unless page text is on, the map is not paused, the page is on the map and the site is allowed |
@@ -73,6 +76,8 @@ All in `chrome.storage.local` unless noted.
 | `rh:textPrune` | Time of the last page text clean-up (at most hourly) |
 | IndexedDB `pn-text`, store `pages` | Page text: `{ url, title, t, passages }`, max 100 MB, 30 days |
 | `tc:<id>` | One Time Capsule |
+| `welcomeSeen` | `true` once the welcome page was opened on install |
+| `whatsNew` | Version string set by an update; shows the dot and the popup line |
 | `debugLogging` | Debug logging on |
 | `diag:errors` | Last 200 errors and warnings |
 | `rh:tabs`, `rh:textSeeded`, `rh:focusSearch` (session storage) | Per-tab last visit, tabs already read, a "focus search" request; gone when Chrome closes |
@@ -162,3 +167,12 @@ It reads `schemaVersion` and runs each missing step in order, saving the new ver
 5. Add the step to the table above and to **Unreleased** in `CHANGELOG.md`.
 
 Share links are not storage. They carry their own version (`v: 1`). Keep the old reader when you add a new one.
+
+## Welcome page
+
+`welcome.html`, `welcome.css`, `welcome-boot.js` and `welcome.js`. Opened by `handleInstalled` in `background.js` on a first install (`welcomeSeen` stops a second tab) and from the popup's **Take the tour**. An update opens no tab: `markWhatsNew` sets `whatsNew`, a `•` badge and the popup line.
+
+- **The page is the sandbox.** Content scripts do not run on extension pages, so `welcome.html` loads the overlay itself: `welcome-boot.js` sets `self.__pnDemo = true`, then `lib/*` and `content.js`. In demo mode `content.js` loads and saves nothing, sends no badge count and no picture request, hides **Copy picture**, and tells the page what the person did with `page-notes:demo` events (`change`, `laser`, `spot`, `share`). `welcome.js` turns those into quest ticks. `__pageNotes.reset()` (only in demo mode) is **Clear my mess**.
+- **The shortcut.** The worker cannot inject into an extension page, so `openOn` sends the welcome tab a `pn-toggle` message instead. The key cap on the page calls `toggle()` directly.
+- **Click-through.** The drawing canvas covers the page, so in demo mode a click over a button inside an element marked `data-pn-click` (the quest card, the skip link, the key cap, the cards) is passed to that button.
+- **Tests.** `test/e2e/welcome.spec.js`. The test build sets `WELCOME_ON_INSTALL` to `false` so that each test does not open a tab; one test runs on the real build and checks the tab opens exactly once.

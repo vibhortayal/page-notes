@@ -7,6 +7,8 @@ const textLog = self.PageNotesLog.logger('text-store');
 
 const NOTES_ID = 'page-notes-auto';
 const MODS_ID = 'page-notes-modules';
+const WELCOME_URL = chrome.runtime.getURL('welcome.html');
+const WELCOME_ON_INSTALL = true; // the test build turns this off so that every test does not open a welcome tab
 const NOTE_FILES = ['lib/log.js', 'lib/core.js', 'lib/emoji.js', 'lib/ports.js', 'content.js'];
 const MOD_FILES = ['lib/log.js', 'lib/core.js', 'lib/modcore.js', 'lib/textcore.js', 'modules.js'];
 const ALL = { origins: ['<all_urls>'] };
@@ -28,6 +30,13 @@ async function active(name) {
 
 async function openOn(tab) {
   if (!tab || tab.id == null) return { ok: false };
+  if (tab.url && tab.url.startsWith(WELCOME_URL)) {
+    /* The welcome page runs the overlay itself (content scripts don't run on extension pages), so we just tell it. */
+    try { await chrome.tabs.sendMessage(tab.id, { type: 'pn-toggle' }); return { ok: true }; } catch (e) {
+      log.debug('the welcome page did not answer the toggle message', e);
+      return { ok: false, error: 'The welcome page is still loading. Try again.' };
+    }
+  }
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => { self.__pnOpen = true; } });
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: NOTE_FILES });
@@ -107,7 +116,49 @@ async function start() {
   await syncScripts();
 }
 
-chrome.runtime.onInstalled.addListener(start);
+/* ---------- welcome page and "What's new" ---------- */
+
+/** First install: open the welcome page once. Update: no tab, only a dot on the icon and a line in the popup. */
+async function handleInstalled(details) {
+  await start();
+  if (details.reason === 'install') await openWelcome();
+  else if (details.reason === 'update') await markWhatsNew(details.previousVersion);
+}
+
+async function openWelcome() {
+  if (!WELCOME_ON_INSTALL) return;
+  try {
+    if ((await chrome.storage.local.get('welcomeSeen')).welcomeSeen) return;
+    await chrome.storage.local.set({ welcomeSeen: true });
+    const [from] = await chrome.tabs.query({ active: true, currentWindow: true });
+    await chrome.tabs.create({ url: WELCOME_URL, active: true, ...(from && from.id != null ? { openerTabId: from.id } : {}) });
+  } catch (e) { log.warn('could not open the welcome page', e); }
+}
+
+async function markWhatsNew(previousVersion) {
+  if (!previousVersion) return;
+  const version = chrome.runtime.getManifest().version;
+  if (previousVersion === version) return;
+  try {
+    await chrome.storage.local.set({ whatsNew: version });
+    await chrome.action.setBadgeBackgroundColor({ color: '#2F5BEA' });
+    await chrome.action.setBadgeText({ text: DOT });
+  } catch (e) { log.warn('could not mark the update on the icon', e); }
+}
+
+const DOT = '\u2022';
+
+async function clearWhatsNew() {
+  try {
+    await chrome.storage.local.remove('whatsNew');
+    await chrome.action.setBadgeText({ text: '' });
+    for (const t of await chrome.tabs.query({})) {
+      if ((await chrome.action.getBadgeText({ tabId: t.id })) === DOT) await chrome.action.setBadgeText({ tabId: t.id, text: '' });
+    }
+  } catch (e) { log.warn('could not clear the update dot', e); }
+}
+
+chrome.runtime.onInstalled.addListener(handleInstalled);
 chrome.runtime.onStartup.addListener(start);
 chrome.permissions.onAdded.addListener(syncScripts);
 chrome.permissions.onRemoved.addListener(syncScripts);
@@ -332,8 +383,15 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       return true;
     case 'count':
       if (!sender.tab) return false;
-      chrome.action.setBadgeBackgroundColor({ tabId: sender.tab.id, color: '#2F5BEA' });
-      chrome.action.setBadgeText({ tabId: sender.tab.id, text: msg.n ? String(Math.min(Number(msg.n) || 0, 999)) : '' });
+      chrome.storage.local.get('whatsNew').then((got) => {
+        chrome.action.setBadgeBackgroundColor({ tabId: sender.tab.id, color: '#2F5BEA' });
+        // With no notes on the page, keep showing the update dot until the person has looked at what's new.
+        chrome.action.setBadgeText({ tabId: sender.tab.id, text: msg.n ? String(Math.min(Number(msg.n) || 0, 999)) : (got.whatsNew ? DOT : '') });
+      }).catch((e) => { log.debug('could not set the badge (tab gone)', e); });
+      return false;
+    case 'whats-new-seen':
+      if (!fromExtensionPage) return false;
+      clearWhatsNew();
       return false;
     case 'rh-text':
       handleText(msg, sender).then(reply).catch((e) => { textLog.warn('could not handle page text', e); reply({ ok: false, reason: 'error' }); });

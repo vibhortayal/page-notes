@@ -7,7 +7,7 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 
 function makeChrome(granted) {
-  const store = {}, session = {}, L = {}, alarms = [], notes = [], removed = [];
+  const store = {}, session = {}, L = {}, alarms = [], notes = [], removed = [], created = [], badge = [];
   const ev = (name) => ({ addListener: (f) => { (L[name] = L[name] || []).push(f); } });
   const area = (obj) => ({
     get: async (k) => { if (k === null) return JSON.parse(JSON.stringify(obj)); const o = {}; [].concat(k).forEach((x) => { if (x in obj) o[x] = JSON.parse(JSON.stringify(obj[x])); }); return o; },
@@ -15,18 +15,18 @@ function makeChrome(granted) {
     remove: async (ks) => { [].concat(ks).forEach((k) => delete obj[k]); }
   });
   const chrome = {
-    runtime: { onInstalled: ev('installed'), onStartup: ev('startup'), onMessage: ev('message'), getURL: (p) => 'chrome-extension://x/' + p, openOptionsPage() {} },
+    runtime: { onInstalled: ev('installed'), onStartup: ev('startup'), onMessage: ev('message'), getURL: (p) => 'chrome-extension://x/' + p, getManifest: () => ({ version: '9.9.9' }), openOptionsPage() {} },
     permissions: { contains: async (q) => (q.origins || []).concat(q.permissions || []).every((p) => granted.includes(p)), remove: async (q) => { removed.push(q); return true; }, onAdded: ev('padd'), onRemoved: ev('prem') },
     storage: { local: area(store), session: area(session), onChanged: ev('changed') },
     scripting: { getRegisteredContentScripts: async () => [], registerContentScripts: async () => {}, unregisterContentScripts: async () => {}, executeScript: async () => {} },
-    action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
+    action: { setBadgeText: async (o) => { badge.push(o); }, setBadgeBackgroundColor: async () => {}, getBadgeText: async () => '' },
     commands: { onCommand: ev('cmd') },
-    tabs: { onCreated: ev('tabCreated'), onUpdated: ev('tabUpdated'), get: async (id) => ({ id, windowId: 1, url: 'https://shop.example/desk?utm=1&token=abc', title: 'Desks' }), captureVisibleTab: async () => 'data:image/jpeg;base64,AAAA', create() {}, query: async () => [] },
+    tabs: { create: async (o) => { created.push(o); return { id: 99 }; }, query: async () => [], sendMessage: async () => {}, onCreated: ev('tabCreated'), onUpdated: ev('tabUpdated'), get: async (id) => ({ id, windowId: 1, url: 'https://shop.example/desk?utm=1&token=abc', title: 'Desks' }), captureVisibleTab: async () => 'data:image/jpeg;base64,AAAA' },
     webNavigation: { onCommitted: ev('committed') },
     alarms: { create: (n, o) => alarms.push([n, o]), onAlarm: ev('alarm'), clear() {} },
     notifications: { create: (id, o) => notes.push([id, o]), onClicked: ev('nclick') }
   };
-  return { chrome, store, session, L, alarms, notes, removed };
+  return { chrome, store, session, L, alarms, notes, removed, created, badge };
 }
 
 function boot(granted, modules) {
@@ -122,12 +122,38 @@ test('install, update and startup arriving together run the migration once', asy
   assert.equal(env.store.schemaVersion, 3);
 });
 
-test('a fresh install just records the data version', async () => {
+test('a fresh install records the data version and opens the welcome page once', async () => {
   const env = boot([], {});
   delete env.store.modules;
+  env.chrome.tabs.query = async () => [{ id: 7, active: true }]; // the tab the person was on
   await env.L.installed[0]({ reason: 'install' }); await wait();
-  assert.deepEqual(Object.keys(env.store).filter((k) => !k.startsWith('diag:')), ['schemaVersion']);
+  assert.deepEqual(Object.keys(env.store).filter((k) => !k.startsWith('diag:')).sort(), ['schemaVersion', 'welcomeSeen']);
   assert.equal(env.store.schemaVersion, 3);
+  assert.equal(env.created.length, 1);
+  assert.equal(env.created[0].url, 'chrome-extension://x/welcome.html');
+  assert.equal(env.created[0].openerTabId, 7);
+  // An install event replayed later (welcomeSeen is set) opens nothing more.
+  await env.L.installed[0]({ reason: 'install' }); await wait();
+  assert.equal(env.created.length, 1);
+});
+
+test('an update opens no tab; it leaves a flag and a dot, unless the version did not change', async () => {
+  const env = boot([], {});
+  await env.L.installed[0]({ reason: 'update', previousVersion: '9.9.9' }); await wait();
+  assert.equal(env.store.whatsNew, undefined);
+  await env.L.installed[0]({ reason: 'update', previousVersion: '0.5.0' }); await wait();
+  assert.equal(env.created.length, 0);
+  assert.equal(env.store.whatsNew, '9.9.9');
+  assert.deepEqual(env.badge, [{ text: '\u2022' }]);
+});
+
+test("'whats-new-seen' from an extension page clears the flag; a web page cannot send it", async () => {
+  const env = boot([], {});
+  env.store.whatsNew = '9.9.9';
+  env.L.message[0]({ type: 'whats-new-seen' }, { url: 'https://evil.example/' }, () => {}); await wait();
+  assert.equal(env.store.whatsNew, '9.9.9');
+  env.L.message[0]({ type: 'whats-new-seen' }, { url: 'chrome-extension://x/popup.html' }, () => {}); await wait();
+  assert.equal(env.store.whatsNew, undefined);
 });
 
 test('a failing migration is logged to diagnostics and the extension still starts', async () => {

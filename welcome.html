@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Page Notes</title>
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<a class="skip" id="skip" href="#" data-pn-click>Skip, I'll figure it out</a>
+
+<div class="wrap">
+  <main id="paper">
+    <p class="eyebrow">Section 1.1</p>
+    <h1 id="headline">Rules for Using the Internet Responsibly</h1>
+    <svg id="circle" class="draw-on" viewBox="0 0 640 120" aria-hidden="true" focusable="false"><path d="M18 64 C 12 14, 330 4, 560 14 C 640 20, 640 104, 560 108 C 320 120, 24 112, 18 64 C 14 38, 80 26, 140 22" /></svg>
+    <div id="hello" class="hello-note" role="note">Hi. I'm Page Notes. I draw on web pages. Yes, this one too.</div>
+
+    <p class="lead">All persons using the internet shall do so seriously, quietly and in a manner befitting a very serious document. Fun is permitted only in the margins.</p>
+    <div class="keyrow" data-pn-click>
+      <button id="keycap" class="keycap" type="button"><kbd id="keyname">Alt+Shift+D</kbd><span>Try it</span></button>
+      <span id="keyhint" class="muted">Press it, or click it. Nothing you draw here is saved.</span>
+    </div>
+
+    <h2>1.2 Seriousness</h2>
+    <p>Section 1.2 states that every page must be read in full, in order, without a single doodle. Readers who disagree are invited to scribble on it.</p>
+
+    <h2>1.3 Figures</h2>
+    <figure id="chart" class="chart">
+      <svg viewBox="0 0 420 190" role="img" aria-label="A bar chart of four numbers. The third bar, 4.2 million, is the tallest.">
+        <line x1="30" y1="160" x2="400" y2="160" stroke="#9a9a92" />
+        <rect x="50" y="110" width="56" height="50" fill="#c9c9c2" /><text x="78" y="178" text-anchor="middle">Q1</text><text x="78" y="102" text-anchor="middle">1.1M</text>
+        <rect x="130" y="90" width="56" height="70" fill="#c9c9c2" /><text x="158" y="178" text-anchor="middle">Q2</text><text x="158" y="82" text-anchor="middle">1.9M</text>
+        <rect x="210" y="30" width="56" height="130" fill="#8f8f86" /><text x="238" y="178" text-anchor="middle">Q3</text><text x="238" y="22" text-anchor="middle" font-weight="700">4.2M</text>
+        <rect x="290" y="100" width="56" height="60" fill="#c9c9c2" /><text x="318" y="178" text-anchor="middle">Q4</text><text x="318" y="92" text-anchor="middle">1.4M</text>
+      </svg>
+      <figcaption>Figure 1. Numbers. One of them matters.</figcaption>
+    </figure>
+
+    <section id="whats-new" hidden>
+      <h2>What's new in <span id="ver"></span></h2>
+      <ul>
+        <li><b>Tooltips</b> on the toolbar's icon buttons: point at one to see its name and key.</li>
+        <li><b>This welcome page.</b> Open it again any time from the Page Notes button: <i>Take the tour</i>.</li>
+        <li>The full list is in the <a href="https://github.com/vibhortayal/page-notes/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</li>
+      </ul>
+    </section>
+
+    <section id="more" data-pn-click>
+      <h2>More tricks</h2>
+      <p class="muted">Not part of the five. Cards with a button ask Chrome for one permission, only when you press it.</p>
+      <div class="cards">
+        <article class="card"><h3>Show on: this page / all of &lt;host&gt;</h3><p>A switch in the toolbar sets where your next notes show: only here, or on every page of the site.</p></article>
+        <article class="card"><h3>Copy picture</h3><p>In <b>Share</b>: a PNG of what you see, for friends without Page Notes.</p></article>
+        <article class="card"><h3>Search what you read</h3><p><kbd>Alt+Shift+F</kbd> finds a page by a sentence you remember. It lives inside Rabbit Hole Map, off until you turn it on.</p></article>
+        <article class="card" data-module="rabbit"><h3>Rabbit Hole Map</h3><p>A map of how you got to this page, with one click back to where you branched off.</p><button class="turnon" type="button" data-turn="rabbit">Turn on</button><span class="state" aria-live="polite"></span></article>
+        <article class="card" data-module="paste"><h3>Paste Memory</h3><p>Keeps what you copy, with the page it came from, sorted into notebooks. <kbd>Alt+Shift+V</kbd> opens it.</p><button class="turnon" type="button" data-turn="paste">Turn on</button><span class="state" aria-live="polite"></span></article>
+        <article class="card" data-module="capsule"><h3>Time Capsule</h3><p>Brings a page back on a date you pick, with a note to future you.</p><button class="turnon" type="button" data-turn="capsule">Turn on</button><span class="state" aria-live="polite"></span></article>
+      </div>
+    </section>
+
+    <section id="finish">
+      <h2>One last thing</h2>
+      <ol class="steps" data-pn-click>
+        <li id="pinstep"><b>Pin it.</b> Click the puzzle icon in Chrome's toolbar, then the pin next to Page Notes. <span id="pinstate" class="muted" role="status"></span><span id="pinarrow" class="arrow" aria-hidden="true">&#8599;</span></li>
+        <li><b>Try it for real.</b> <button id="back" type="button" class="btn" hidden>Back to where I was</button> <span id="backhint" class="muted">Then press <kbd class="live-key">Alt+Shift+D</kbd> on any page.</span></li>
+      </ol>
+      <figure id="cameo" class="cameo" data-placeholder="true">
+        <!-- Cameo placeholder: the @v_do_stuff character holding a marker goes here (owner's art, see the PR). -->
+        <div class="cameo-art" role="img" aria-label="Placeholder for a small cartoon cameo holding a marker">
+          <svg viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="36" fill="none" stroke="#b9b9b0" stroke-width="2" stroke-dasharray="5 5"/><path d="M28 54 L52 26" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/></svg>
+        </div>
+        <figcaption>Now go mark up the internet. Gently.</figcaption>
+      </figure>
+      <p class="links muted">
+        <a href="https://github.com/vibhortayal/page-notes" target="_blank" rel="noopener">GitHub (open source, MIT)</a> ·
+        Everything stays in your browser. No account, no server, no tracking. ·
+        <a href="https://github.com/vibhortayal/page-notes/issues/new/choose" target="_blank" rel="noopener">Report a bug</a>
+      </p>
+    </section>
+  </main>
+
+  <aside id="quests" aria-labelledby="qtitle" data-pn-click>
+    <h2 id="qtitle">Your first 5 tricks</h2>
+    <div class="progress"><div id="progress" role="progressbar" aria-labelledby="qtitle" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><i id="barfill"></i></div><span id="count">0 of 5</span></div>
+    <ol class="quest-list">
+      <li data-quest="draw"><span class="tick" aria-hidden="true"></span><div><b>Draw</b><p>This headline is far too serious. Please fix that.</p><p class="keys"><kbd class="live-key">Alt+Shift+D</kbd> then <kbd>P</kbd> pen, <kbd>H</kbd> highlighter or <kbd>A</kbd> arrow</p></div></li>
+      <li data-quest="sticky"><span class="tick" aria-hidden="true"></span><div><b>Sticky note</b><p>Leave a note for future you. Future you is forgetful.</p><p class="keys"><kbd>S</kbd> then click the page</p></div></li>
+      <li data-quest="party"><span class="tick" aria-hidden="true"></span><div><b>Sticker and GIF</b><p>Now make it a party.</p><p class="keys"><kbd>J</kbd> emoji, <kbd>G</kbd> GIF, then click the page</p><p class="muted small">GIFs load from GIPHY when you look at them.</p></div></li>
+      <li data-quest="present"><span class="tick" aria-hidden="true"></span><div><b>Present</b><p>Point at the number that matters.</p><p class="keys"><kbd>L</kbd> laser, <kbd>F</kbd> spotlight</p></div></li>
+      <li data-quest="share"><span class="tick" aria-hidden="true"></span><div><b>Share</b><p>Mark the page, send the link, they see what you see.</p><p class="keys">Press <b>Share</b> in the toolbar, then <b>Copy link</b></p></div></li>
+    </ol>
+    <div id="friend" class="friend" hidden>
+      <h3>This is what your friend sees</h3>
+      <p>Your marks, drawn on the same page, outlined in purple, with <b>Save to my notes</b> and <b>Hide</b>. Friends without Page Notes get the picture.</p>
+      <p class="warn">Anyone with the link can see these notes. A link you have sent can't be taken back. Blur anything private first.</p>
+    </div>
+    <p id="allDone" class="alldone" hidden>That's all five. The rest is optional.</p>
+    <button id="clear" type="button" class="btn quiet">Clear my mess</button>
+    <details class="cheat">
+      <summary>Cheat sheet</summary>
+      <p><kbd>V</kbd> move &middot; <kbd>R</kbd> box &middot; <kbd>T</kbd> text &middot; <kbd>B</kbd> blur &middot; <kbd>E</kbd> eraser &middot; <kbd>Ctrl+Z</kbd> undo &middot; <kbd>Esc</kbd> close</p>
+    </details>
+    <p id="shortcutFix" class="warn small" hidden>Your shortcut for drawing is empty. <button id="setkeys" type="button" class="link">Set your shortcut</button></p>
+  </aside>
+</div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<div id="confetti" aria-hidden="true"></div>
+
+<script src="welcome-boot.js"></script>
+<script src="lib/log.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/emoji.js"></script>
+<script src="lib/ports.js"></script>
+<script src="content.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>

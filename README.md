@@ -6,7 +6,7 @@ Draw and write on any web page, keep the notes, and share them with one link.
 - A share link carries the notes inside it. No server, no account.
 - Optional modules help you remember what you read, and search it later.
 
-New here? Start with the [tutorial](docs/TUTORIAL.md).
+New here? Page Notes opens a short welcome page the first time you install it (open it again with **Take the tour** in the Page Notes button), or start with the [tutorial](docs/TUTORIAL.md).
 
 ## Install
 

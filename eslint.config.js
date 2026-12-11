@@ -32,6 +32,6 @@ module.exports = [
   {
     // e2e tests run snippets inside the extension's service worker (sw.evaluate), where these background.js functions exist.
     files: ['test/e2e/**/*.js'],
-    languageOptions: { globals: { syncScripts: 'readonly', openOn: 'readonly', saveCapsule: 'readonly', fireCapsule: 'readonly', PageNotesTextStore: 'readonly' } }
+    languageOptions: { globals: { syncScripts: 'readonly', openOn: 'readonly', handleInstalled: 'readonly', saveCapsule: 'readonly', fireCapsule: 'readonly', PageNotesTextStore: 'readonly' } }
   }
 ];

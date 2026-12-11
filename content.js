@@ -10,6 +10,10 @@
   var log = L.logger('content');
   var openNow = !!self.__pnOpen;
   self.__pnOpen = false;
+  /* Demo mode (the welcome page sets self.__pnDemo before loading this file): the real overlay engine, but nothing is saved,
+     no badge is set, and the page is told what the person did through 'page-notes:demo' events. */
+  var DEMO = !!self.__pnDemo;
+  function emitDemo(type) { if (DEMO) document.dispatchEvent(new CustomEvent('page-notes:demo', { detail: { type: type } })); }
   var dead = false;
   var timers = [];
   var cleanups = [];
@@ -37,6 +41,7 @@
   /* ---------- storage ---------- */
 
   function load() {
+    if (DEMO) return Promise.resolve();
     return chrome.storage.local.get([state.pk, state.sk]).then(function (got) {
       var page = (got[state.pk] || []).map(function (n) { n.scope = 'page'; return n; });
       var site = (got[state.sk] || []).map(function (n) { n.scope = 'site'; return n; });
@@ -46,6 +51,7 @@
   }
 
   function save() {
+    if (DEMO) { emitDemo('change'); return Promise.resolve(); }
     var page = state.notes.filter(function (n) { return n.scope !== 'site'; });
     var site = state.notes.filter(function (n) { return n.scope === 'site'; });
     var set = {}, remove = [];
@@ -59,6 +65,7 @@
 
   /* Tell the worker how many notes this page has, for the badge. */
   function sendCount() {
+    if (DEMO) return;
     try {
       chrome.runtime.sendMessage({ type: 'count', n: state.notes.length }).catch(function (e) { log.debug('badge count not delivered (worker asleep or extension reloaded)', e); });
     } catch (e) { log.debug('badge count not sent (extension reloaded)', e); }
@@ -470,7 +477,7 @@
   }
 
   function pickTool(t) {
-    if (t === 'spot') { state.spotlight = !state.spotlight; spot.style.display = state.spotlight ? 'block' : 'none'; refreshBar(); return; }
+    if (t === 'spot') { state.spotlight = !state.spotlight; spot.style.display = state.spotlight ? 'block' : 'none'; if (state.spotlight) emitDemo('spot'); refreshBar(); return; }
     state.tool = t;
     hidePanel();
     if (t === 'emoji' || t === 'gif') showPicker(t);
@@ -500,14 +507,30 @@
 
   function pagePt(e) { return [e.clientX + scrollX, e.clientY + scrollY]; }
 
+  /* Demo mode: the drawing canvas covers the whole welcome page, so a click on a button the page marked with data-pn-click
+     (its quest card, the skip link, the key cap) is passed through to that button. */
+  function demoClickTarget(x, y) {
+    if (!DEMO) return null;
+    var list = document.elementsFromPoint(x, y);
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      if (n === host || !n.closest) continue;
+      var t = n.closest('button, a, summary, input, label');
+      if (t && t.closest('[data-pn-click]')) return t;
+    }
+    return null;
+  }
+
   function onDown(e) {
     if (!alive()) return;
     if (!state.open || e.button !== 0) return;
     hideTip();
+    var through = demoClickTarget(e.clientX, e.clientY);
+    if (through) { e.preventDefault(); through.click(); return; }
     e.preventDefault();
     ink.setPointerCapture(e.pointerId);
     var t = state.tool;
-    if (t === 'laser') { state.drawing = { laser: true }; return; }
+    if (t === 'laser') { state.drawing = { laser: true }; emitDemo('laser'); return; }
     if (t === 'eraser') { state.drawing = { erase: true }; eraseAt(e.clientX, e.clientY); return; }
     var anchor = makeAnchor(e.clientX, e.clientY);
     var p = pagePt(e);
@@ -1063,13 +1086,14 @@
     modal.appendChild(el('div', { class: 'warn' }, 'Anyone with the link sees these notes. A sent link can\'t be taken back. Blur anything private first.'));
     if (base.strippedQuery) modal.appendChild(el('div', { class: 'warn' }, 'This address had a private-looking part (' + base.riskyParams.join(', ') + '), so the link leaves it out.'));
     var sensitive = C.isSensitiveHost(location.href);
-    if (sensitive) modal.appendChild(el('div', { class: 'warn' }, 'This looks like a private site (mail, bank, local or not https). Check the picture before you send it.'));
+    if (DEMO) modal.appendChild(el('p', { class: 'muted' }, 'This is the welcome page, so this practice link only opens here. On a real page it would show your notes to anyone you send it to.'));
+    else if (sensitive) modal.appendChild(el('div', { class: 'warn' }, 'This looks like a private site (mail, bank, local or not https). Check the picture before you send it.'));
     modal.appendChild(el('p', { class: 'muted' }, 'The notes ride inside the link. No server stores them. Friends without Page Notes see the picture.'));
     var row = el('div', { class: 'row' });
     var copyLink = el('button', { class: 'btn pri', disabled: 'disabled' }, 'Copy link');
     var copyPic = el('button', { class: 'btn' }, 'Copy picture');
     var cancel = el('button', { class: 'btn' }, 'Done');
-    row.appendChild(copyLink); row.appendChild(copyPic); row.appendChild(cancel);
+    row.appendChild(copyLink); if (!DEMO) row.appendChild(copyPic); row.appendChild(cancel);
     modal.appendChild(row);
     modal.classList.add('show');
     modal.focus();
@@ -1082,6 +1106,7 @@
     }).catch(function (e) { log.warn('could not make a share link', e); info.textContent = 'Could not make a link. The picture still works.'; });
     copyLink.addEventListener('click', function () {
       if (!link) return;
+      emitDemo('share');
       navigator.clipboard.writeText(link).then(function () { showToast('Link copied'); }).catch(function (e) {
         log.debug('clipboard refused the link, showing it to copy by hand', e);
         var ta = el('input', { type: 'text', value: link, 'aria-label': 'Share link' });
@@ -1213,6 +1238,14 @@
 
   var api = {
     toggle: function () { setOpen(!state.open); },
+    /** Demo mode only: take every mark off the page (the welcome page's "Clear my mess"). */
+    reset: function () {
+      if (!DEMO) return;
+      state.notes = []; state.history = []; state.future = [];
+      domNotes.forEach(function (node) { node.remove(); }); domNotes.clear();
+      render();
+      emitDemo('change');
+    },
     _state: state
   };
   self.__pageNotes = api;
