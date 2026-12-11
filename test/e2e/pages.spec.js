@@ -35,6 +35,7 @@ test.describe('hard pages', () => {
     const frame = page.frameLocator('page-notes-root #panel iframe');
     const paste = frame.getByRole('textbox', { name: 'Paste a GIPHY link' });
     await paste.click();
+    await typingReady(page); // keys typed before the frame has the keyboard go to the page, where letters are tool shortcuts
     await page.keyboard.type('https://giphy.com/gifs/abc12345');
     await frame.getByRole('button', { name: 'Use this GIF' }).click();
     await page.mouse.click(500, 350);
