@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Page Notes</title><link rel="stylesheet" href="ui.css">
+<style>
+body{width:380px;background:#fff}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eeeeea}
+header img{width:28px;height:28px}
+#where{font-size:12px;color:#5f5f66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+.pad{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#draw{height:46px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px}
+kbd{font:500 11px Inter,sans-serif;background:rgba(255,255,255,.2);padding:3px 6px;border-radius:5px}
+.stats{display:flex;gap:8px}.stats div{flex:1;border-radius:10px;padding:8px 10px;font-size:12px}.stats strong{display:block;font-size:18px}
+.label{padding:4px 16px 0;font-size:11px;font-weight:700;color:#5f5f66;letter-spacing:.05em}
+.mod{display:flex;align-items:center;gap:10px;padding:8px 16px}
+.mod .t{flex:1;display:flex;flex-direction:column}.mod .t b{font-size:14px}.mod .t span{font-size:12px;color:#5f5f66}
+.mod input{width:20px;height:20px;accent-color:#2f5bea}
+#capForm{display:none;padding:0 16px 12px;flex-direction:column;gap:8px}
+#capForm.show{display:flex}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chips button{height:34px;padding:0;font-size:12px}.chips button.on{border:2px solid #6b3fc4;background:#f4ecff;color:#4a2a8c}
+footer{padding:10px 16px;border-top:1px solid #eeeeea;font-size:12px;color:#5f5f66;display:flex;justify-content:space-between}
+#err{display:none}
+</style></head>
+<body>
+<header><img src="icons/icon48.png" alt=""><div><h1 style="font-size:16px">Page Notes</h1><div id="where"></div></div></header>
+<div class="pad">
+<button id="draw" class="pri">Draw on this page <kbd>Alt Shift D</kbd></button>
+<div id="err" class="warn"></div>
+<div class="stats"><div style="background:#fff6d6"><strong id="here">0</strong>notes on this page</div><div style="background:#f2f4ff"><strong id="pages">0</strong>pages with notes</div></div>
+<label class="row" style="font-size:12px"><input type="checkbox" id="m-autoNotes" style="width:16px;height:16px;accent-color:#2f5bea"> Show my notes and friends' share links by themselves</label>
+</div>
+<div class="label">MODULES · OFF UNTIL YOU TURN THEM ON</div>
+<div class="mod"><div class="t"><b>Rabbit Hole Map</b><span id="s-rabbit">How did I end up here?</span></div><button class="sm" id="a-rabbit">Open map</button><input type="checkbox" id="m-rabbit" aria-label="Rabbit Hole Map on"></div>
+<div class="mod"><div class="t"><b>Search what I read</b><span id="s-search">Find a page by what it said</span></div><button class="sm" id="a-search">Search</button></div>
+<div class="mod"><div class="t"><b>Paste Memory</b><span id="s-paste">Copies, sorted into notebooks</span></div><button class="sm" id="a-paste">Open</button><input type="checkbox" id="m-paste" aria-label="Paste Memory on"></div>
+<div class="mod"><div class="t"><b>Time Capsule</b><span id="s-capsule">Show me this page again later</span></div><button class="sm" id="a-capsule">Save page</button><input type="checkbox" id="m-capsule" aria-label="Time Capsule on"></div>
+<div id="capForm">
+<div class="chips"><button data-p="1w">1 week</button><button data-p="1m">1 month</button><button data-p="6m" class="on">6 months</button><button data-p="1y">1 year</button></div>
+<input type="date" id="capDate" aria-label="Or pick a date">
+<textarea id="capNote" rows="2" placeholder="Note to future you"></textarea>
+<label class="row" style="font-size:12px"><input type="checkbox" id="capSnap" checked> Keep a picture of how it looks today</label>
+<button class="pri" id="capSave" style="background:#6b3fc4;border-color:#6b3fc4">Save</button>
+<div id="capMsg" class="muted"></div>
+</div>
+<footer><span>Everything stays on this device until you share</span><a href="#" id="opts">Settings</a></footer>
+<script src="lib/log.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/modcore.js"></script>
+<script src="popup.js"></script>
+</body></html>

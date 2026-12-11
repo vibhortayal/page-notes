@@ -1,0 +1,26 @@
+name: starter GIFs
+# Once a week, ask GIPHY whether every GIF in the starter pack still loads. A failure here means GIPHY removed one:
+# replace it in lib/starter-gifs.js. This is not part of the normal tests, which must work offline.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check-gifs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every starter GIF still loads
+        run: npm run check:gifs -- --json gif-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gif-report
+          path: gif-report.json
+          retention-days: 30

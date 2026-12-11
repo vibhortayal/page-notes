@@ -1,0 +1,207 @@
+{
+  "modules": {
+    "paste": true,
+    "rabbit": true,
+    "capsule": true
+  },
+  "pn:page:https://pn-test.example/article": [
+    {
+      "id": "lq1a2b3c-1-k3d9x",
+      "type": "sticky",
+      "anchor": {
+        "sel": "#p1",
+        "quote": "The Mercator projection keeps angles true, so ship",
+        "ox": 80,
+        "oy": 196
+      },
+      "x": 8,
+      "y": -6,
+      "text": "Check this against the Equal Earth map",
+      "bg": "#ffe58a",
+      "w": 200,
+      "h": 140,
+      "scope": "page"
+    },
+    {
+      "id": "lq1a2b3c-2-p0m4z",
+      "type": "stroke",
+      "anchor": {
+        "sel": "",
+        "quote": "",
+        "ox": 0,
+        "oy": 0
+      },
+      "pts": [
+        [
+          120,
+          300
+        ],
+        [
+          140,
+          312
+        ],
+        [
+          171,
+          330
+        ],
+        [
+          205,
+          338
+        ]
+      ],
+      "tool": "pen",
+      "color": "#e5484d",
+      "width": 4,
+      "scope": "page"
+    }
+  ],
+  "pn:page:https://pn-test.example/long": [
+    {
+      "id": "lq1a2b3d-1-w8c2e",
+      "type": "text",
+      "anchor": {
+        "sel": "",
+        "quote": "",
+        "ox": 0,
+        "oy": 0
+      },
+      "x": 96,
+      "y": 220,
+      "text": "Slow travel, again",
+      "color": "#1b1b1f",
+      "fs": 20,
+      "scope": "page"
+    },
+    {
+      "id": "lq1a2b3d-2-r5t7y",
+      "type": "gif",
+      "anchor": {
+        "sel": "",
+        "quote": "",
+        "ox": 0,
+        "oy": 0
+      },
+      "x": 420,
+      "y": 260,
+      "url": "https://media.giphy.com/media/abc123/giphy.gif",
+      "w": 240,
+      "h": 180,
+      "scope": "page"
+    }
+  ],
+  "pm:lq1a2b40-1-aa111": {
+    "id": "lq1a2b40-1-aa111",
+    "t": 1779999999000,
+    "pinned": false,
+    "type": "text",
+    "text": "Every projection picks what to protect: shape, area, distance or direction.",
+    "src": "",
+    "page": {
+      "url": "https://pn-test.example/article",
+      "title": "Why every map lies a little"
+    }
+  },
+  "pm:lq1a2b41-1-bb222": {
+    "id": "lq1a2b41-1-bb222",
+    "t": 1779827200000,
+    "pinned": true,
+    "type": "link",
+    "text": "https://en.wikipedia.org/wiki/Mercator_projection",
+    "src": "",
+    "page": {
+      "url": "https://pn-test.example/article",
+      "title": "Why every map lies a little"
+    }
+  },
+  "pm:lq1a2b42-1-cc333": {
+    "id": "lq1a2b42-1-cc333",
+    "t": 1779740800000,
+    "pinned": false,
+    "type": "text",
+    "text": "word0 word1 word2 word3",
+    "src": "",
+    "page": {
+      "url": "https://pn-test.example/long",
+      "title": "The long case for slow travel"
+    }
+  },
+  "pm:exclude": [
+    "mybank.example"
+  ],
+  "rh:graph": {
+    "nodes": [
+      {
+        "id": "lq1a2b50-1-n1x1x",
+        "url": "https://pn-test.example/a",
+        "title": "Page A",
+        "t": 1779999940000,
+        "parent": null,
+        "tab": 11
+      },
+      {
+        "id": "lq1a2b50-2-n2y2y",
+        "url": "https://pn-test.example/b",
+        "title": "Page B",
+        "t": 1779999960000,
+        "parent": "lq1a2b50-1-n1x1x",
+        "tab": 11
+      },
+      {
+        "id": "lq1a2b50-3-n3z3z",
+        "url": "https://pn-test.example/c",
+        "title": "Page C",
+        "t": 1779999980000,
+        "parent": "lq1a2b50-2-n2y2y",
+        "tab": 11
+      }
+    ]
+  },
+  "tc:lq1a2b60-1-tc111": {
+    "id": "lq1a2b60-1-tc111",
+    "url": "https://pn-test.example/article",
+    "title": "Why every map lies a little",
+    "note": "See if the Equal Earth map caught on",
+    "savedAt": 1777408000000,
+    "dueAt": 4102444800000,
+    "snap": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBD"
+  },
+  "schemaVersion": 2,
+  "pm:org": {
+    "notebooks": [
+      {
+        "id": "nb1",
+        "name": "Sites",
+        "auto": true
+      }
+    ],
+    "sections": [
+      {
+        "id": "s1",
+        "key": "site:pn-test.example",
+        "name": "pn-test.example",
+        "nb": "nb1",
+        "kind": "site"
+      }
+    ],
+    "rules": []
+  },
+  "giphyKey": "PageNotesFakeKey0123456789abcdef",
+  "pn:site:https://pn-test.example": [
+    {
+      "id": "lq1a2b70-1-ss111",
+      "type": "text",
+      "anchor": {
+        "sel": "",
+        "quote": "",
+        "ox": 0,
+        "oy": 0
+      },
+      "x": 120,
+      "y": 200,
+      "text": "Check dates on every article here",
+      "color": "#1b1b1f",
+      "fs": 22,
+      "scope": "site"
+    }
+  ]
+}

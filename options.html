@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page Notes settings</title>
+<style>
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b1b1f;background:#f7f7f5;margin:0}
+main{max-width:640px;margin:40px auto;padding:0 20px}
+h1{font-size:24px;margin:0 0 20px}
+section{background:#fff;border:1px solid #e3e3de;border-radius:14px;padding:18px 20px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 6px}
+p{margin:6px 0;line-height:1.5;color:#3a3a40;font-size:14px}
+label{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600}
+input[type=text]{width:100%;height:38px;border:1px solid #dadad4;border-radius:9px;padding:0 10px;font-size:14px;box-sizing:border-box;margin-top:6px}
+button{height:38px;padding:0 14px;border-radius:9px;border:1px solid #dadad4;background:#fff;font-weight:600;cursor:pointer;margin-top:8px}
+button.pri{background:#2f5bea;color:#fff;border-color:#2f5bea}
+.muted{color:#5f5f66;font-size:13px}
+kbd{background:#f2f2ee;border:1px solid #dadad4;border-radius:5px;padding:1px 6px;font-size:12px}
+table{border-collapse:collapse;font-size:13px}td{padding:3px 12px 3px 0}
+textarea{width:100%;height:160px;box-sizing:border-box;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid #dadad4;border-radius:9px;padding:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Page Notes settings</h1>
+<section>
+<h2>Show my notes when I come back</h2>
+<p>Without this, notes appear only after you click the Page Notes button or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> on a page. With it, Page Notes runs on every page so your notes, and share links from friends, appear by themselves. Chrome will ask to let it "read and change all your data on all websites". Notes still stay on this device.</p>
+<label><input type="checkbox" id="auto"> Show notes automatically on every page</label>
+<p class="muted" id="autoState"></p>
+</section>
+<section>
+<h2>Rabbit Hole</h2>
+<p>The map shows how you got to a page. It needs Chrome's "Read your browsing history" permission and is deleted after 30 days.</p>
+<label><input type="checkbox" id="rabbit"> Rabbit Hole Map</label>
+<p class="muted" id="rabbitState"></p>
+<label><input type="checkbox" id="rhText"> Also keep page text so I can search it</label>
+<p>This needs access to all sites. Page text stays on this computer for 30 days, only for pages on your map. It is never kept for private windows, password pages, banks, mail or sign-in pages. Search it from the side panel or with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>.</p>
+<p class="muted" id="rhTextState"></p>
+</section>
+<section>
+<h2>Keys while drawing</h2>
+<table>
+<tr><td><kbd>V</kbd> Move and resize</td><td><kbd>P</kbd> Pen</td><td><kbd>H</kbd> Highlighter</td></tr>
+<tr><td><kbd>R</kbd> Box</td><td><kbd>A</kbd> Arrow</td><td><kbd>T</kbd> Text</td></tr>
+<tr><td><kbd>S</kbd> Sticky note</td><td><kbd>J</kbd> Emoji sticker</td><td><kbd>G</kbd> GIF</td></tr>
+<tr><td><kbd>L</kbd> Laser</td><td><kbd>F</kbd> Spotlight</td><td><kbd>B</kbd> Blur</td></tr>
+<tr><td><kbd>E</kbd> Eraser</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</td><td><kbd>Esc</kbd> Close</td></tr>
+</table>
+<p class="muted">Change the open shortcut at chrome://extensions/shortcuts.</p>
+</section>
+<section>
+<h2>Troubleshooting</h2>
+<p>If something goes wrong, Page Notes keeps a short list of its own errors on this device. It never records what you wrote, copied or which pages you visited, only the site name where it matters.</p>
+<label><input type="checkbox" id="debug"> Debug logging</label>
+<p class="muted">Writes more detail to the browser's developer console while you try to reproduce a problem. Off by default.</p>
+<button id="diagCopy">Copy diagnostics</button> <span class="muted" id="diagState"></span>
+<textarea id="diagOut" readonly hidden aria-label="Diagnostics" spellcheck="false"></textarea>
+</section>
+<section>
+<h2>Your notes</h2>
+<p id="stats" class="muted"></p>
+<button id="export">Export all notes (JSON)</button>
+<button id="wipe">Delete all notes</button>
+</section>
+</main>
+<script src="lib/log.js"></script>
+<script src="lib/textcore.js"></script>
+<script src="lib/textstore.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "types": ["chrome"],
+    "strict": false,
+    "skipLibCheck": true
+  },
+  "include": ["*.js", "lib/**/*.js", "test/**/*.js", "scripts/**/*.js"],
+  "exclude": ["node_modules", ".e2e-build", ".e2e-build-real", "playwright-report", "test-results"]
+}

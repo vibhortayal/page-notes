@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<title>Page Notes: emoji and GIFs</title>
+<link rel="stylesheet" href="frame.css">
+</head>
+<body class="picker">
+<div class="tabs">
+  <button id="tab-emoji" type="button">Emoji stickers</button>
+  <button id="tab-gif" type="button">GIFs</button>
+</div>
+<section id="emoji" hidden>
+  <input id="eq" type="search" placeholder="Search emoji" aria-label="Search emoji">
+  <div id="grid" class="grid"></div>
+  <div class="muted" style="margin-top:8px">Pick one, then click the page. Use Move (V) to drag or resize it.</div>
+</section>
+<section id="gif" hidden>
+  <div id="gtabs" class="gtabs" role="group" aria-label="GIF groups"></div>
+  <div id="res"></div>
+  <div id="msg" class="muted" role="status"></div>
+  <input id="paste" type="text" placeholder="Or paste a GIPHY link" aria-label="Paste a GIPHY link" autocomplete="off" spellcheck="false">
+  <div id="prev" class="prev" hidden></div>
+  <div class="gfoot"><span class="muted">via GIPHY</span><button id="open-giphy" class="btn sm" type="button">Open GIPHY</button></div>
+</section>
+<script src="lib/log.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/emoji.js"></script>
+<script src="lib/starter-gifs.js"></script>
+<script src="lib/ports.js"></script>
+<script src="frame.js"></script>
+<script src="picker.js"></script>
+</body>
+</html>

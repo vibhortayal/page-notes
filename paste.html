@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Paste Memory</title><link rel="stylesheet" href="ui.css">
+<style>
+body{display:flex;min-height:100vh}
+nav{width:270px;flex:none;background:#fff;border-right:1px solid #e3e3de;padding:18px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:100vh;position:sticky;top:0}
+nav h1{font-size:20px;margin:0 0 12px 8px}
+nav .v{display:flex;justify-content:space-between;align-items:center;border:0;height:34px;text-align:left;font-weight:500;color:#3a3a40;width:100%;padding:0 10px;border-radius:8px;flex:none}
+nav .v.on{background:#eaf7ef;color:#14532d;font-weight:700}
+nav .v.drop{outline:2px dashed #1d7a45;background:#f2fbf5}
+nav .v .n{font-size:12px;color:#5f5f66;font-weight:500}
+nav .nb{font-weight:700;color:#1b1b1f;margin-top:6px}
+nav .sec{padding-left:24px}
+nav .lab{padding:12px 10px 4px;font-size:11px;font-weight:700;color:#5f5f66;letter-spacing:.05em}
+nav .add{margin:4px 10px 0}
+main{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:12px;max-width:960px;min-width:0}
+#q{height:46px;font-size:15px;border-color:#1d7a45}
+.chips{display:flex;gap:6px}.chips button{height:30px;font-size:12px;border-radius:15px}.chips button.on{background:#1d7a45;border-color:#1d7a45;color:#fff}
+#head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#head h2{font-size:20px;margin-right:auto}
+#head select{height:30px;border-radius:8px;border:1px solid #dadad4;font:inherit;font-size:12px}
+.page{background:#fff;border:1px solid #e3e3de;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.page>.pt{display:flex;gap:8px;align-items:baseline;font-weight:600;min-width:0}
+.page>.pt a{color:#1b1b1f;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.page>.pt a:hover{text-decoration:underline}
+.item{background:#fff;border:1px solid #e3e3de;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;cursor:grab}
+.page .item{border-color:#eeeeea;background:#fbfbf9}
+.item .txt{white-space:pre-wrap;line-height:1.45;max-height:140px;overflow:auto;word-break:break-word}
+.item img{max-width:220px;max-height:140px;border-radius:7px}
+.item select{height:30px;border-radius:8px;border:1px solid #dadad4;font:inherit;font-size:12px;max-width:220px}
+.row{flex-wrap:wrap}
+.tag{background:#f2f2ee;border-radius:5px;padding:2px 6px;font-size:11px;color:#3a3a40}
+.where{background:#eaf7ef;color:#14532d}
+.nbsec{font-size:13px;font-weight:700;color:#5f5f66;margin-top:8px}
+.ex{margin-top:12px;display:flex;flex-direction:column;gap:6px;background:#f7f7f5;border-radius:10px;padding:12px;font-size:12px;line-height:1.45;color:#3a3a40;flex:none}
+.ex b{font-size:12px}
+.ai{background:#f2f4ff;color:#1e2b6b}
+.inl input{height:32px;padding:4px 8px}
+</style></head>
+<body>
+<nav aria-label="Notebooks">
+<h1>Paste Memory</h1>
+<button class="v" data-view="inbox" id="v-inbox">Inbox <span class="n" id="c-inbox"></span></button>
+<button class="v" data-view="all" id="v-all">All copies <span class="n" id="c-all"></span></button>
+<button class="v" data-view="pinned" id="v-pinned">Pinned <span class="n" id="c-pinned"></span></button>
+<div class="lab">NOTEBOOKS</div>
+<div id="tree"></div>
+<div class="inl add"><input type="text" id="newNb" placeholder="New notebook, then Enter" aria-label="New notebook name"></div>
+<div class="ex ai" id="aiBox"><b>Topics</b><div id="aiState">Checking Chrome's built-in AI…</div><button class="sm" id="aiBtn" style="display:none"></button></div>
+<div class="ex"><b>Learned rules</b><div id="rules"></div></div>
+<div class="ex">
+<div>Only copies made in web pages. Password and card fields, bank, mail and sign-in pages are skipped. Kept on this device for 90 days; pinned ones stay.</div>
+<label for="exIn" style="font-weight:600">Never keep copies from</label>
+<input type="text" id="exIn" placeholder="example.com, then Enter">
+<div id="exList"></div>
+<button class="sm" id="wipe">Delete all copies</button>
+</div>
+</nav>
+<main>
+<input type="search" id="q" placeholder="Search everything you copied" aria-label="Search copies">
+<div class="chips" role="group" aria-label="Kind of copy"><button data-f="all" class="on">All</button><button data-f="text">Text</button><button data-f="link">Links</button><button data-f="image">Images</button></div>
+<div id="off" class="warn" style="display:none">Paste Memory is off. Turn it on from the Page Notes button.</div>
+<div id="head"></div>
+<div id="list"></div>
+</main>
+<script src="lib/log.js"></script><script src="lib/core.js"></script><script src="lib/modcore.js"></script><script src="paste.js"></script>
+</body></html>
