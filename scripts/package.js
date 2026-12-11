@@ -21,7 +21,7 @@ const FORBIDDEN = /(^|\/)(test|tests|docs|scripts|node_modules|\.github|\.git|\.
 function die(msg) { console.error('package: ' + msg); process.exit(1); }
 
 function listFiles() {
-  const out = ['manifest.json'];
+  const out = ['manifest.json', 'LICENSE']; // MIT asks for the notice to travel with every copy
   for (const name of fs.readdirSync(ROOT).sort()) {
     const p = path.join(ROOT, name);
     if (fs.statSync(p).isFile() && SHIPPED_EXT.has(path.extname(name)) && !NOT_SHIPPED.has(name)) out.push(name);
@@ -76,6 +76,7 @@ function verify(zip, tag) {
   if (top.size !== 1) return ['expected exactly one top folder, found: ' + [...top].join(', ')];
   const dir = [...top][0];
   const set = new Set(entries.map((e) => e.slice(dir.length + 1)));
+  if (!set.has('LICENSE')) return ['LICENSE is not in the zip (the MIT notice must travel with it)'];
   if (!set.has('manifest.json')) return ['manifest.json is not at ' + dir + '/manifest.json'];
   let manifest;
   try { manifest = JSON.parse(unzipRead(zip, dir + '/manifest.json')); } catch (e) { return ['manifest.json is not valid JSON: ' + e.message]; }

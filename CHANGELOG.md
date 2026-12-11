@@ -2,6 +2,12 @@
 
 All notable changes to Page Notes. The newest version is first.
 
+## 0.5.1
+
+- **License.** The `LICENSE` file is now the plain MIT text, so GitHub shows the license as MIT. The note that GIFs belong to their owners stays in the README.
+- **The release zip now contains `LICENSE`.** The zip check fails if it is missing.
+- No change to how Page Notes works, to permissions or to stored data.
+
 ## 0.5.0
 
 - **GIFs without a key.** The GIF tab now has a starter pack in groups: **Yes, No, LOL, Wow, Thanks, Facepalm, Memes**. Click a group, point at a GIF to see it move, click it, then click the page to place it. No GIPHY account, no key, no search box.
