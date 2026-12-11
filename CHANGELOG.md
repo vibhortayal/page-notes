@@ -6,7 +6,8 @@ All notable changes to Page Notes. The newest version is first.
 
 - **License.** The `LICENSE` file is now the plain MIT text, so GitHub shows the license as MIT. The note that GIFs belong to their owners stays in the README.
 - **The release zip now contains `LICENSE`.** The zip check fails if it is missing.
-- No change to how Page Notes works, to permissions or to stored data.
+- **Fix: the Rabbit Hole Map side panel listed the path twice after a page navigated.** One navigation changes the saved map and the tab record together, and a tab switch can fire as well, so several redraws ran at once and each added the list. Only the newest redraw now draws. New jsdom test for overlapping redraws.
+- No new permission and no stored data change.
 
 ## 0.5.0
 

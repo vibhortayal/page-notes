@@ -7,7 +7,7 @@ const TC = self.PageNotesText;
 const slog = self.PageNotesLog.logger('text-search');
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
-let current = null, bp = null, tabId = null, trailUrls = [], textOn = false, scope = 'trail', searchSeq = 0, searchTimer = null, lastWarn = null;
+let drawSeq = 0, current = null, bp = null, tabId = null, trailUrls = [], textOn = false, scope = 'trail', searchSeq = 0, searchTimer = null, lastWarn = null;
 /* rabbit.html?root=<id> shows one saved trail (opened from a Paste Memory section) instead of the current tab's trail. */
 const ROOT = new URLSearchParams(location.search).get('root');
 function go(url) { if (ROOT || tabId == null) chrome.tabs.create({ url: safeUrl(url) }); else chrome.tabs.update(tabId, { url: safeUrl(url) }); }
@@ -19,25 +19,36 @@ function short(n) {
 function safeUrl(u) { return /^https?:\/\//.test(u) ? u : '#'; }
 function svgEl(tag, attrs) { const e = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); return e; }
 
+/* Redraws overlap: one navigation changes rh:graph and rh:tabs (two storage events) and a tab switch fires too. Every
+ * await below can let a newer redraw start, so each run checks after each await that it is still the newest, and a
+ * run that is not stops without touching the screen. Without this, two runs both cleared the lists, then both filled them. */
 async function drawMap() {
+  const mine = ++drawSeq;
+  const stale = () => mine !== drawSeq;
   const mods = (await chrome.storage.local.get('modules')).modules || {};
+  if (stale()) return;
   const on = !!mods.rabbit && await chrome.permissions.contains(NEED);
+  if (stale()) return;
   $('off').style.display = on ? 'none' : 'block';
   $('map').textContent = ''; $('path').textContent = '';
   $('back').disabled = true;
   trailUrls = [];
   if (!on) { $('sub').textContent = ''; return; }
   const paused = (await chrome.storage.local.get('rh:paused'))['rh:paused'];
+  if (stale()) return;
   $('pause').textContent = paused ? 'Resume' : 'Pause';
   const graph = (await chrome.storage.local.get('rh:graph'))['rh:graph'] || { nodes: [] };
+  if (stale()) return;
   if (ROOT) {
     const trail0 = graph.nodes.some((n) => n.id === ROOT) ? M.trailOf(graph, ROOT) : [];
     current = trail0.reduce((a, n) => (!a || n.t > a.t ? n : a), null);
     if (!current) { $('sub').textContent = 'This trail is no longer on the map. Trails are deleted after 30 days.'; return; }
   } else {
     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (stale()) return;
     tabId = tab && tab.id;
     const tabs = (await chrome.storage.session.get('rh:tabs'))['rh:tabs'] || {};
+    if (stale()) return;
     current = tabId != null && tabs[tabId] ? graph.nodes.find((n) => n.id === tabs[tabId]) : null;
   }
   if (!current) {

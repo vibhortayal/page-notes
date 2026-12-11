@@ -31,7 +31,7 @@ function load(page, query, opts) {
   const w = dom.window, store = JSON.parse(JSON.stringify(opts.store || sample)), session = { 'rh:tabs': { 5: 'n4' } };
   const area = (o) => ({ get: async (k) => { if (k === null) return JSON.parse(JSON.stringify(o)); const r = {}; [].concat(k).forEach((x) => { if (x in o) r[x] = JSON.parse(JSON.stringify(o[x])); }); return r; }, set: async (x) => Object.assign(o, x), remove: async (ks) => [].concat(ks).forEach((k) => delete o[k]) });
   w.chrome = {
-    storage: { local: area(store), session: area(session), onChanged: { addListener() {} } },
+    storage: { local: area(store), session: area(session), onChanged: { addListener(f) { (w.__changed = w.__changed || []).push(f); } } },
     permissions: { contains: async () => true, request: async () => true },
     tabs: { query: async () => [{ id: 5, windowId: 1, url: 'https://blog.example.com/a', title: 'A' }], create: (o) => { (w.__opened = w.__opened || []).push(o.url); }, update() {}, onActivated: { addListener() {} } },
     runtime: { sendMessage: async () => ({ ok: true }), openOptionsPage() {}, getURL: (x) => 'chrome-extension://x/' + x },
@@ -138,6 +138,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('rabbit: no errors', !p.errors.length || console.log(p.errors));
   check('rabbit: path of 3 pages', p.w.document.querySelectorAll('#path li').length === 3);
   check('rabbit: branch point is the news page', /News · branch point/.test(p.w.document.getElementById('path').textContent));
+
+  // A page navigation changes rh:graph and rh:tabs together, and the tab switch fires too: several redraws overlap.
+  // Each used to clear the lists before its awaits finished and then fill them, so the path was listed twice or more.
+  p = load('rabbit.html'); await wait(100);
+  const changed = p.w.__changed || [];
+  check('rabbit: the panel listens for storage changes', changed.length > 0);
+  for (let i = 0; i < 3; i++) changed.forEach((f) => f({ 'rh:graph': {}, 'rh:tabs': {} }));
+  await wait(150);
+  check('rabbit: overlapping redraws still list the path once', p.w.document.querySelectorAll('#path li').length === 3);
+  check('rabbit: overlapping redraws still draw one map', p.w.document.querySelectorAll('#map svg').length === 1);
+  check('rabbit: no errors after overlapping redraws', !p.errors.length || console.log(p.errors));
 
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   process.exit(fails ? 1 : 0);
