@@ -2,6 +2,10 @@
 
 Newest first.
 
+## Unreleased
+
+- **Tooltips on the toolbar's icon buttons.** Point at, or Tab to, a tool, undo, redo, the notes list, a colour dot or the close button and a small tooltip shows after about 400 ms: **Pen (P)**, **Laser (L)**, **Undo (Ctrl+Z)**. The text is the same as the button's `aria-label`. They never show while you draw, or while the laser or the spotlight is on, and not for touch. Buttons that already have a word on them (**GIF**, the **Show on** switch, **Share**) are unchanged. Colour dots are named (Red, Blue, ...) instead of showing a hex code.
+
 ## 0.5.1
 
 - **Plain MIT license.** `LICENSE` is now the plain MIT text, so GitHub shows MIT. The release zip includes it, and the zip check fails if it is missing.

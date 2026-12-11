@@ -21,8 +21,9 @@
   document.addEventListener('page-notes:takeover', teardown);
 
   var COLORS = ['#e5484d', '#2f5bea', '#1d7a45', '#f5b301', '#1b1b1f', '#ffffff'];
+  var COLOR_NAMES = { '#e5484d': 'Red', '#2f5bea': 'Blue', '#1d7a45': 'Green', '#f5b301': 'Yellow', '#1b1b1f': 'Black', '#ffffff': 'White' };
 
-  var host, shadow, ink, ictx, laser, lctx, layer, bar, panel, modal, banner, spot, toast;
+  var host, shadow, ink, ictx, laser, lctx, layer, bar, panel, modal, banner, spot, toast, tip;
   var editor = null, picker = null, opener = null;
   var state = {
     notes: [], shared: [], showShared: true, open: false, tool: 'pen', color: COLORS[0], scope: 'page',
@@ -196,6 +197,8 @@
     '#bar .sw.on{border-color:#fff}',
     '#bar .share{background:#fff;color:#1b1b1f}',
     '#bar .share:hover{background:#e9e9e4}',
+    '#tip{position:fixed;left:0;top:0;display:none;background:#1b1b1f;color:#fff;border:1px solid #3a3a40;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}',
+    '#tip.show{display:block}',
     '#bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     '#panel,#modal{position:fixed;background:#fff;color:#1b1b1f;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);pointer-events:auto;display:none;font-size:13px}',
     '#panel{top:72px;left:50%;transform:translateX(-50%);width:380px;max-height:70vh;overflow:auto;padding:14px;outline:none}',
@@ -316,10 +319,12 @@
     modal = el('div', { id: 'modal', role: 'dialog', 'aria-modal': 'true', tabindex: '-1', 'aria-label': 'Share notes' });
     banner = el('div', { id: 'banner' });
     toast = el('div', { id: 'toast', role: 'status' });
-    [ink, layer, laser, spot, bar, panel, modal, banner, toast].forEach(function (n) { shadow.appendChild(n); });
+    tip = el('div', { id: 'tip', 'aria-hidden': 'true' });
+    [ink, layer, laser, spot, bar, panel, modal, banner, toast, tip].forEach(function (n) { shadow.appendChild(n); });
     ictx = ink.getContext('2d');
     lctx = laser.getContext('2d');
     buildBar();
+    wireTips();
     (document.documentElement || document.body).appendChild(host);
     ink.addEventListener('pointerdown', onDown);
     ink.addEventListener('pointermove', onMove);
@@ -346,14 +351,15 @@
   var TOOLS = [
     ['move', 'Move and resize (V)'], ['pen', 'Pen (P)'], ['highlighter', 'Highlighter (H)'], ['rect', 'Box (R)'], ['arrow', 'Arrow (A)'],
     ['text', 'Text (T)'], ['sticky', 'Sticky note (S)'], ['emoji', 'Emoji sticker (J)'], ['gif', 'GIF (G)'], '|',
-    ['laser', 'Laser pointer (L)'], ['spot', 'Spotlight (F)'], ['blur', 'Blur private parts (B)'], ['eraser', 'Eraser (E)']
+    ['laser', 'Laser (L)'], ['spot', 'Spotlight (F)'], ['blur', 'Blur private parts (B)'], ['eraser', 'Eraser (E)']
   ];
 
   function buildBar() {
     bar.textContent = '';
     TOOLS.forEach(function (t) {
       if (t === '|') { bar.appendChild(el('span', { class: 'sep' })); return; }
-      var b = el('button', { 'aria-label': t[1], title: t[1], 'data-tool': t[0] });
+      var b = el('button', { 'aria-label': t[1], 'data-tool': t[0] });
+      if (t[0] === 'gif') b.title = t[1]; else b.setAttribute('data-tip', t[1]);
       if (t[0] === 'text') b.textContent = 'T';
       else if (t[0] === 'gif') { b.textContent = 'GIF'; b.className = 'wide'; }
       else b.innerHTML = svg(t[0]);
@@ -362,7 +368,8 @@
     });
     bar.appendChild(el('span', { class: 'sep' }));
     COLORS.forEach(function (c) {
-      var s = el('button', { class: 'sw', 'aria-label': 'Colour ' + c, title: c, 'data-color': c, style: 'background:' + c });
+      var cname = COLOR_NAMES[c] || c;
+      var s = el('button', { class: 'sw', 'aria-label': cname, 'data-tip': cname, 'data-color': c, style: 'background:' + c });
       s.addEventListener('click', function () { state.color = c; refreshBar(); });
       bar.appendChild(s);
     });
@@ -371,7 +378,7 @@
     scope.addEventListener('click', function () { state.scope = state.scope === 'page' ? 'site' : 'page'; refreshBar(); });
     bar.appendChild(scope);
     [['undo', 'Undo (Ctrl+Z)', undo], ['redo', 'Redo (Ctrl+Shift+Z)', redo], ['list', 'Notes on this page', showList]].forEach(function (a) {
-      var b = el('button', { 'aria-label': a[1], title: a[1], 'data-act': a[0] });
+      var b = el('button', { 'aria-label': a[1], 'data-tip': a[1], 'data-act': a[0] });
       b.innerHTML = svg(a[0]);
       b.addEventListener('click', a[2]);
       bar.appendChild(b);
@@ -379,15 +386,67 @@
     var share = el('button', { class: 'wide share', title: 'Share these notes', 'data-act': 'share' }, 'Share');
     share.addEventListener('click', openShare);
     bar.appendChild(share);
-    var close = el('button', { 'aria-label': 'Close (Esc)', title: 'Close (Esc)' });
+    var close = el('button', { 'aria-label': 'Close (Esc)', 'data-tip': 'Close (Esc)' });
     close.innerHTML = svg('close');
     close.addEventListener('click', function () { setOpen(false); });
     bar.appendChild(close);
     refreshBar();
   }
 
+  /* ---------- tooltips on the icon-only toolbar buttons ----------
+     Text is the button's aria-label ("Name (key)"). They show after 400 ms of hover or keyboard focus,
+     never for touch, and never while drawing or presenting (laser or spotlight). */
+
+  var TIP_DELAY = 400;
+  var tipTimer = null, tipFor = null;
+
+  function tipBlocked() { return !!state.drawing || state.tool === 'laser' || state.spotlight; }
+
+  function hideTip() {
+    if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
+    tipFor = null;
+    if (tip) tip.classList.remove('show');
+  }
+
+  function scheduleTip(btn) {
+    hideTip();
+    if (!btn || tipBlocked()) return;
+    tipFor = btn;
+    tipTimer = later(function () {
+      tipTimer = null;
+      if (tipFor !== btn || tipBlocked() || !btn.isConnected || !state.open) return;
+      tip.textContent = btn.getAttribute('data-tip');
+      tip.classList.add('show');
+      var r = btn.getBoundingClientRect();
+      var w = tip.offsetWidth;
+      tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, Math.round(r.left + r.width / 2 - w / 2))) + 'px';
+      tip.style.top = Math.round(r.bottom + 8) + 'px';
+    }, TIP_DELAY);
+  }
+
+  function wireTips() {
+    var tipTarget = function (e) { return e.target && e.target.closest ? e.target.closest('[data-tip]') : null; };
+    bar.addEventListener('pointerover', function (e) {
+      if (e.pointerType === 'touch') return;
+      var b = tipTarget(e);
+      if (b && b !== tipFor) scheduleTip(b);
+    });
+    bar.addEventListener('pointerout', function (e) {
+      var b = tipTarget(e);
+      if (b && !b.contains(e.relatedTarget)) hideTip();
+    });
+    bar.addEventListener('focusin', function (e) {
+      var b = tipTarget(e);
+      if (b && b.matches(':focus-visible')) scheduleTip(b);
+    });
+    bar.addEventListener('focusout', hideTip);
+    bar.addEventListener('pointerdown', hideTip);
+    bar.addEventListener('click', hideTip);
+  }
+
   function refreshBar() {
     if (!bar) return;
+    if (tipBlocked()) hideTip();
     bar.querySelectorAll('[data-tool]').forEach(function (b) {
       var t = b.getAttribute('data-tool');
       b.classList.toggle('on', t === state.tool || (t === 'spot' && state.spotlight));
@@ -422,7 +481,7 @@
   function setOpen(v) {
     ensureUI();
     state.open = v;
-    if (!v) { endEdit(); hidePanel(); hideModal(); state.spotlight = false; spot.style.display = 'none'; state.drawing = null; }
+    if (!v) { hideTip(); endEdit(); hidePanel(); hideModal(); state.spotlight = false; spot.style.display = 'none'; state.drawing = null; }
     refreshBar();
     render();
   }
@@ -444,6 +503,7 @@
   function onDown(e) {
     if (!alive()) return;
     if (!state.open || e.button !== 0) return;
+    hideTip();
     e.preventDefault();
     ink.setPointerCapture(e.pointerId);
     var t = state.tool;
