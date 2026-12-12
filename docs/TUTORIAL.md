@@ -6,6 +6,8 @@ First, [install Page Notes](../README.md#install) (Chrome 130+).
 
 ## 1. Mark up a page
 
+![Drawing on a Wikipedia article: a circle, a highlight, an arrow, a box and a text label, then undo.](media/1-drawing-tools.gif)
+
 1. Open any article, for example on Wikipedia.
 2. Press **Alt+Shift+D**. The toolbar opens with the pen on.
 3. Circle a word. It saves when you let go.
@@ -16,7 +18,13 @@ First, [install Page Notes](../README.md#install) (Chrome 130+).
 
 Pick a colour from the dots any time. **Ctrl+Z** undoes. **E** is the eraser.
 
+Sticky notes in more detail:
+
+![Placing sticky notes, moving and resizing them, flipping Show on, and opening the notes list.](media/2-sticky-notes.gif)
+
 ## 2. Present with it
+
+![The laser pointer leaves a fading red trail, and the spotlight dims everything except a circle around the pointer.](media/4-laser-and-spotlight.gif)
 
 - **L**: laser pointer. Not saved.
 - **F**: spotlight. Dims all but a circle around the pointer. Press **F** again to stop.
@@ -33,6 +41,8 @@ Close the tab, open the page again and press **Alt+Shift+D**. Everything is wher
 
 ## 4. Add a GIF
 
+![Placing an emoji sticker and a starter-pack GIF, then pasting a GIPHY link.](media/3-stickers-and-gifs.gif)
+
 1. Press **G**.
 2. Click a group (say **LOL**), point at a GIF to see it move, and click it.
 3. Click the page to place it.
@@ -42,6 +52,8 @@ Want one that isn't in the pack? Click **Open GIPHY**, copy a GIF's link and pas
 No account and no key. GIF pictures load from GIPHY when you look at them.
 
 ## 5. Share
+
+![The Share window with its warning, copying the link, and a friend opening it to see the notes outlined in purple.](media/5-share-link.gif)
 
 1. Press **B** and drag over anything private to blur it.
 2. Click **Share** and read the warning.
@@ -55,6 +67,8 @@ Click the Page Notes button and tick a module. Chrome asks for its permission. U
 
 ### Rabbit Hole Map
 
+![The Rabbit Hole Map in the side panel growing as links are followed, with the branch point and Back to branch point.](media/6-rabbit-hole-map.gif)
+
 1. Tick **Rabbit Hole Map** and allow browsing history.
 2. Browse: follow a few links, go back, follow a different one.
 3. Click **Open map**. Blue is your path. Orange is the **branch point**, where you went more than one way.
@@ -64,6 +78,8 @@ Click the Page Notes button and tick a module. Chrome asks for its permission. U
 
 ### Search what you read
 
+![Searching pages you have read from the side panel, with the words you typed highlighted in the results.](media/7-search-what-you-read.gif)
+
 1. In the side panel, tick **Also keep page text so I can search it**. Chrome asks for access to all sites.
 2. Read a few pages. Each page's text is kept about 3 seconds after it loads.
 3. Press **Alt+Shift+F**, or click **Search** next to **Search what I read** in the button. Type words you remember.
@@ -71,6 +87,8 @@ Click the Page Notes button and tick a module. Chrome asks for its permission. U
 5. **Forget this page** removes one page's text.
 
 ### Paste Memory
+
+![Copying text on three pages, then opening Paste Memory to see the copies sorted by site with their source pages.](media/8-paste-memory.gif)
 
 1. Tick **Paste Memory**.
 2. Copy text from two or three sites.
@@ -83,6 +101,8 @@ Click the Page Notes button and tick a module. Chrome asks for its permission. U
 The **Topics** box shows if Chrome's built-in AI is in use. If it says **Turn on AI topics**, click it once to start the model download. **Turn off AI topics** sorts by rules only.
 
 ### Time Capsule
+
+![Saving a page as a Time Capsule with a date and a note, then the capsule coming back.](media/9-time-capsule.gif)
 
 1. Tick **Time Capsule** and allow notifications.
 2. On a page, click **Save page** in the button.

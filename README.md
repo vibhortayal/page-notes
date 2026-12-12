@@ -23,6 +23,8 @@ Needs Chrome 130 or newer. To update, replace the folder's contents with the new
 
 ## Draw on a page
 
+![Drawing on a web page with the pen, highlighter, arrow and box, then undo.](docs/media/1-drawing-tools.gif)
+
 Press **Alt+Shift+D**, or click the Page Notes button > **Draw on this page**. Press **Esc** to close the toolbar. Your marks stay.
 
 | Key | Tool |
@@ -58,6 +60,8 @@ A toolbar switch sets where your **new** notes show. Click it to flip.
 The switch changes only notes you make next. Notes you already made stay where they are. In the **List**, site notes say "all of &lt;site&gt;". **Clear this page** deletes this page's notes and keeps the site notes.
 
 ## Share
+
+![Sharing marked-up notes as one link, and a friend opening it.](docs/media/5-share-link.gif)
 
 Press **Share** in the toolbar.
 
