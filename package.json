@@ -1,6 +1,6 @@
 {
   "name": "page-notes",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "license": "MIT",
   "description": "Chrome extension: draw, type and stick notes on any page; share them by link.",

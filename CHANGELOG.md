@@ -2,7 +2,7 @@
 
 Newest first.
 
-## Unreleased
+## 0.5.3 - 2026-12-12
 
 - **Docs:** nine short how-to GIFs in `docs/media/`, shown in the tutorial (and two in the README). They are not part of the extension zip.
 - **Welcome page:** the finish shows a plain red marker doodle with its closing line, in place of the placeholder circle.
