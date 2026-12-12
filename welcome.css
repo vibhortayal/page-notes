@@ -46,9 +46,8 @@ h3{font:700 15px Inter,system-ui,sans-serif;margin:0 0 6px}
 .arrow{display:inline-block;color:var(--red);font-size:28px;font-weight:700;margin-left:8px;animation:nudge 1.2s ease-in-out infinite}
 @keyframes nudge{50%{transform:translate(5px,-5px)}}
 .pinned .arrow{display:none}
-.cameo{display:flex;align-items:center;gap:14px;margin:26px 0 8px}
-.cameo-art svg{width:72px;height:72px}
-.cameo figcaption{font:italic 18px Georgia,serif}
+.signoff{display:flex;align-items:center;gap:14px;margin:26px 0 8px}
+.signoff figcaption{font:italic 18px Georgia,serif}
 .links{font:13px/1.6 Inter,system-ui,sans-serif}
 #quests{position:sticky;top:24px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;font:14px/1.45 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.06)}
 #quests h2{font:700 18px Inter,system-ui,sans-serif;margin:0 0 10px}
